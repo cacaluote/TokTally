@@ -1,4 +1,4 @@
-; TokTally Windows Installer Script (Inno Setup 6)
+; TokTally Windows Installer Script (Inno Setup 6.6+)
 ; Build locally:
 ;   iscc /DAppVersion=0.1.0 packaging\windows\TokTally.iss
 
@@ -33,7 +33,7 @@ UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
 Compression=lzma2/ultra64
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern dynamic
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
@@ -66,6 +66,18 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+procedure InitializeWizard();
+var
+  ExtraOffset: Integer;
+begin
+  // Work around Inno Setup's high-DPI TNewCheckListBox left-edge checkbox clipping
+  // on Windows 11 (where themed checkboxes scale up with DPI while level-0 text indent
+  // keeps 96-DPI metrics, shifting CheckRect.Left into negative X).
+  ExtraOffset := ScaleX(13) - 13;
+  if ExtraOffset > 0 then
+    WizardForm.TasksList.Offset := 4 + ExtraOffset;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   HomeDir: String;
