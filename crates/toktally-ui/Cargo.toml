@@ -1,0 +1,30 @@
+[package]
+name = "toktally-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description.workspace = true
+
+[[bin]]
+name = "TokTally"
+path = "src/main.rs"
+
+[features]
+# Opt-in headless screenshot/tree tooling (`--snap`, `--scene`, `--tree`) without bloating release binaries.
+tooling = ["rune/tooling"]
+
+[dependencies]
+chrono.workspace = true
+notify.workspace = true
+rune.workspace = true
+rune-kit.workspace = true
+serde_json.workspace = true
+toktally-core = { path = "../toktally-core" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+rune = { workspace = true, features = ["metal-backend", "macos-standard-menus"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rune = { workspace = true, features = ["dbus", "x11"] }

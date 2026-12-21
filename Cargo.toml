@@ -1,0 +1,81 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/toktally-core",
+    "crates/toktally-cli",
+    "crates/toktally-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/cacaluote/TokTally"
+homepage = "https://github.com/cacaluote/TokTally"
+description = "Pure-local desktop usage & cost analytics for Claude Code, Codex, and Antigravity"
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+directories = "6"
+memchr = "2"
+notify = "8.2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ureq = { version = "3", features = ["json"] }
+walkdir = "2"
+zstd = "0.13"
+
+# Pinned anomalyco/rune dev revision (lean feature set — omits web-browser, media/video, pdf, devtools & extra codecs)
+rune = { git = "https://github.com/anomalyco/rune", rev = "43bdb657d22a0178ad648ecc3f6ded0abedfdf99", default-features = false, features = ["accessibility", "cpu-boot", "embedded-sans", "png", "segmenter-dictionaries", "svg"] }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "43bdb657d22a0178ad648ecc3f6ded0abedfdf99", default-features = false, features = ["chart", "wheel-picker"] }
+
+[patch.crates-io]
+wgpu = { git = "https://github.com/anomalyco/rune", rev = "43bdb657d22a0178ad648ecc3f6ded0abedfdf99" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "43bdb657d22a0178ad648ecc3f6ded0abedfdf99" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "43bdb657d22a0178ad648ecc3f6ded0abedfdf99" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "43bdb657d22a0178ad648ecc3f6ded0abedfdf99" }
+
+# Patch upstream rune-window to avoid ~63 ms/event Win32 video-mode enumeration on every WM_MOVE.
+[patch."https://github.com/anomalyco/rune"]
+rune-window = { path = "vendor/rune-window" }
+
+# Keep dev build memory and link times low (matching Rune's recommendation)
+[profile.dev]
+debug = "line-tables-only"
+codegen-units = 32
+
+[profile.dev.package."*"]
+debug = false
+codegen-units = 16
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+# Match Rune's parallel codegen-units overrides so ThinLTO release builds don't serialize on 1 core
+[profile.release.package.rune]
+codegen-units = 16
+[profile.release.package.rune-text]
+codegen-units = 8
+[profile.release.package.rune-render]
+codegen-units = 8
+[profile.release.package.rune-image]
+codegen-units = 8
+[profile.release.package.rune-core]
+codegen-units = 8
+[profile.release.package.rune-gpu]
+codegen-units = 8
+[profile.release.package.rune-window]
+codegen-units = 8
+[profile.release.package.wgpu]
+codegen-units = 8
+[profile.release.package.naga]
+codegen-units = 8
+[profile.release.package.wgpu-core]
+codegen-units = 8
+[profile.release.package.wgpu-hal]
+codegen-units = 8

@@ -1,0 +1,11 @@
+/target
+/dist
+/docs/reviews
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.log.1
+*.tmp
+.DS_Store
+Thumbs.db

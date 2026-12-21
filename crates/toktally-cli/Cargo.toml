@@ -1,0 +1,13 @@
+[package]
+name = "toktally-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Command-line utility for TokTally local coding-agent usage analytics"
+
+[dependencies]
+chrono.workspace = true
+serde_json.workspace = true
+toktally-core = { path = "../toktally-core" }
